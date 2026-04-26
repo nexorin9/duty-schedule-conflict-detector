@@ -1,0 +1,136 @@
+# 科室配置
+# 本文件用于配置医院各科室的名称映射和特殊规则
+
+# 科室映射表
+# 用途：将不同来源的科室名称统一为标准名称
+# 例如：某些系统可能使用"内科"而另一些使用"内部科"，可以通过映射统一
+departmentMappings:
+  # 内科系统
+  - standard: "心内科"
+    aliases: ["心脏内科", "心血管内科", "循环内科"]
+  - standard: "呼吸内科"
+    aliases: ["呼吸科", "呼吸与危重症医学科"]
+  - standard: "消化内科"
+    aliases: ["消化科", "胃肠内科"]
+  - standard: "神经内科"
+    aliases: ["神内科", "脑内科"]
+  - standard: "肾内科"
+    aliases: ["肾脏内科", "肾病内科"]
+  - standard: "内分泌科"
+    aliases: ["内分泌与代谢科"]
+  - standard: "血液科"
+    aliases: ["血液内科"]
+  - standard: "风湿免疫科"
+    aliases: ["风湿科", "免疫科"]
+
+  # 外科系统
+  - standard: "普外科"
+    aliases: ["普通外科", "基本外科"]
+  - standard: "骨科"
+    aliases: ["骨外科", "矫形外科"]
+  - standard: "神经外科"
+    aliases: ["神外科", "脑外科"]
+  - standard: "泌尿外科"
+    aliases: ["泌尿科"]
+  - standard: "胸外科"
+    aliases: ["胸心外科", "胸部外科"]
+  - standard: "心外科"
+    aliases: ["心脏外科", "心血管外科"]
+  - standard: "血管外科"
+    aliases: []
+
+  # 急诊与重症
+  - standard: "急诊科"
+    aliases: ["急救中心", "急诊医学科"]
+  - standard: "重症医学科"
+    aliases: ["ICU", "重症监护室", "危重症医学科"]
+
+  # 妇产科
+  - standard: "妇科"
+    aliases: ["妇产科妇科"]
+  - standard: "产科"
+    aliases: ["妇产科产科"]
+  - standard: "计划生育科"
+    aliases: []
+
+  # 儿科
+  - standard: "儿科"
+    aliases: ["小儿科", "儿科门急诊"]
+  - standard: "新生儿科"
+    aliases: ["NICU"]
+
+  # 其他临床科室
+  - standard: "眼科"
+    aliases: ["眼耳鼻喉科"]
+  - standard: "耳鼻喉科"
+    aliases: ["五官科", "耳鼻咽喉科"]
+  - standard: "口腔科"
+    aliases: ["口腔医学科", "牙科"]
+  - standard: "皮肤科"
+    aliases: ["皮肤病科", "皮肤性病科"]
+  - standard: "精神科"
+    aliases: ["心理科", "精神卫生科"]
+  - standard: "传染科"
+    aliases: ["感染科", "感染性疾病科"]
+  - standard: "肿瘤科"
+    aliases: ["肿瘤内科", "肿瘤外科"]
+  - standard: "康复科"
+    aliases: ["康复医学科", "理疗科"]
+  - standard: "麻醉科"
+    aliases: ["手术麻醉科"]
+  - standard: "疼痛科"
+    aliases: ["疼痛医学科"]
+
+  # 医技科室
+  - standard: "检验科"
+    aliases: ["医学检验科", "检验医学部"]
+  - standard: "放射科"
+    aliases: ["医学影像科", "放射诊断科"]
+  - standard: "超声科"
+    aliases: ["超声医学科", "B超室"]
+  - standard: "心电图室"
+    aliases: ["心功能科", "心电诊断科"]
+  - standard: "药剂科"
+    aliases: ["药学部", "临床药学科"]
+  - standard: "病理科"
+    aliases: ["病理科室"]
+  - standard: "输血科"
+    aliases: ["血库"]
+
+  # 行政后勤
+  - standard: "医务科"
+    aliases: ["医务处", "医务管理科"]
+  - standard: "护理部"
+    aliases: ["护理管理处"]
+  - standard: "院感科"
+    aliases: ["感染管理科", "院感控制科"]
+  - standard: "信息科"
+    aliases: ["信息中心", "计算机中心", "信息管理处"]
+  - standard: "设备科"
+    aliases: ["医疗设备科", "医学工程科"]
+  - standard: "后勤保障部"
+    aliases: ["总务科", "后勤服务中心"]
+
+# 跨科排班配置
+# 用于规则7（跨科排班）的特殊配置
+crossDepartmentConfig:
+  # 允许跨科值班的科室组合（这些科室之间可以互相支援）
+  allowedCombinations:
+    - departments: ["急诊科", "重症医学科"]
+      description: 急诊与重症可互相支援
+    - departments: ["心内科", "心外科"]
+      description: 心脏中心内部调配
+    - departments: ["普外科", "骨科"]
+      description: 外科系统内部调配
+
+  # 必须由高年资医生值班的科室
+  seniorRequiredDepartments:
+    - "急诊科"
+    - "重症医学科"
+    - "心内科"
+    - "心外科"
+
+# 科室说明：
+# - standard: 标准科室名称
+# - aliases: 别名列表（会自动映射为标准名称）
+# - crossDepartmentConfig: 跨科排班特殊配置

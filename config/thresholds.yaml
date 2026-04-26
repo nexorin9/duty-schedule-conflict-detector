@@ -1,0 +1,90 @@
+# 阈值配置
+# 本文件用于配置排班规则中使用的各种阈值参数
+# 可以覆盖代码中的默认值，实现不修改代码即可调整规则
+
+thresholds:
+  # 连续值班超限（规则1）
+  continuousDuty:
+    maxHours: 24  # 最大连续值班小时数（两天班次总时长）
+    warningThreshold: 20  # 警告阈值（小时）
+
+  # 急诊-门诊相连（规则2）
+  emergencyOutpatient:
+    minGapHours: 8  # 急诊与门诊最小间隔小时数
+    emergencyEndHour: 18  # 急诊班结束时间（小时，24小时制）
+
+  # 单日双班（规则3）
+  doubleShift:
+    # 允许的同一天最大班次数（默认1，超过则报错）
+    maxShiftsPerDay: 1
+    # 允许的班次类型组合（某些组合可能是合理的，如"白班+会诊"）
+    allowedCombinations:
+      - ["day", "consultation"]  # 白班+会诊
+      - ["night", "oncall"]  # 夜班+备班
+
+  # 周总时长超限（规则4）
+  weeklyHours:
+    maxHours: 56  # 最大周工作小时数
+    warningThreshold: 48  # 警告阈值
+    # 工时计算规则
+    calculation:
+      # 是否计入加班
+      includeOvertime: true
+      # 是否计入值班
+      includeOncall: true
+      # 是否计入节假日工作
+      includeHolidayWork: true
+
+  # 夜班后休息不足（规则5）
+  nightRest:
+    minRestHours: 12  # 夜班后最小休息小时数
+    nightEndHour: 8  # 夜班结束时间（小时，24小时制）
+
+  # 节假日连班（规则6）
+  holidayWork:
+    maxConsecutiveDays: 3  # 最大连续节假日值班天数
+    # 节假日加班费计算规则（用于生成报告）
+    holidayRate: 3  # 倍数（3倍工资）
+
+  # 月度工时
+  monthlyHours:
+    maxHours: 176  # 约等于 8小时/天 × 22天
+    warningThreshold: 160
+
+  # 连续夜班限制
+  consecutiveNight:
+    maxNights: 3  # 最大连续夜班天数
+    description: 连续夜班不应超过3天
+
+# 特殊班次时长定义（小时）
+# 用于覆盖默认的班次时长计算
+shiftDurations:
+  day: 8       # 白班
+  night: 16    # 夜班（通常从当天下午到次日上午）
+  emergency: 12 # 急诊班
+  outpatient: 8 # 门诊班
+  oncall: 24   # 备班/值班（24小时待命）
+  rest: 0      # 休息
+
+# 班次时间定义
+shiftTimeRanges:
+  day:
+    start: "08:00"
+    end: "18:00"
+  night:
+    start: "18:00"
+    end: "08:00"  # 跨天
+  emergency:
+    start: "08:00"
+    end: "20:00"
+  outpatient:
+    start: "08:00"
+    end: "18:00"
+  oncall:
+    start: "08:00"
+    end: "08:00"  # 24小时
+
+# 阈值说明：
+# - 所有时间相关的阈值都使用整数小时
+# - 配置文件中的值会覆盖代码中的硬编码默认值
+# - 如果配置文件缺失某项，则使用代码中的默认值

@@ -1,0 +1,170 @@
+# 排班冲突检测系统 - 完整配置示例
+# 此文件展示所有可用配置项的完整示例
+# 使用时可复制此文件为 custom-config.yaml 并修改所需配置
+
+# ============================================================
+# 规则配置
+# ============================================================
+rules:
+  # 启用/禁用特定规则
+  - ruleId: RULE_CONTINUOUS_DUTY_OVERTIME
+    enabled: true
+    severity: warn
+    params:
+      maxContinuousHours: 24
+
+  - ruleId: RULE_EMERGENCY_OUTPATIENT_CONSECUTIVE
+    enabled: true
+    severity: warn
+    params:
+      minGapHours: 8
+
+  - ruleId: RULE_DOUBLE_SHIFT_SAME_DAY
+    enabled: true
+    severity: error
+
+  - ruleId: RULE_WEEKLY_HOURS_OVERTIME
+    enabled: true
+    severity: warn
+    params:
+      maxWeeklyHours: 56
+
+  - ruleId: RULE_NIGHT_REST_INSUFFICIENT
+    enabled: true
+    severity: warn
+    params:
+      minRestHours: 12
+
+  - ruleId: RULE_HOLIDAY_CONTINUOUS_OVERTIME
+    enabled: true
+    severity: warn
+    params:
+      maxConsecutiveHolidayDays: 3
+
+  - ruleId: RULE_CROSS_DEPARTMENT
+    enabled: true
+    severity: warn
+
+# ============================================================
+# 节假日配置
+# ============================================================
+holidays:
+  - date: "2026-01-01"
+    name: 元旦
+    days: 1
+  - date: "2026-02-17"
+    name: 春节
+    days: 7
+  - date: "2026-04-05"
+    name: 清明节
+    days: 3
+  - date: "2026-05-01"
+    name: 劳动节
+    days: 3
+  - date: "2026-05-31"
+    name: 端午节
+    days: 3
+  - date: "2026-10-01"
+    name: 国庆节
+    days: 7
+
+# ============================================================
+# 科室配置
+# ============================================================
+departments:
+  # 科室映射
+  mappings:
+    - standard: "急诊科"
+      aliases: ["急救中心", "急诊医学科"]
+    - standard: "心内科"
+      aliases: ["心脏内科", "心血管内科"]
+    - standard: "神经内科"
+      aliases: ["神内科", "脑内科"]
+    - standard: "重症医学科"
+      aliases: ["ICU", "重症监护室"]
+
+  # 跨科排班配置
+  crossDepartment:
+    allowedCombinations:
+      - departments: ["急诊科", "重症医学科"]
+        description: 急诊与重症可互相支援
+      - departments: ["心内科", "心外科"]
+        description: 心脏中心内部调配
+
+# ============================================================
+# 阈值配置
+# ============================================================
+thresholds:
+  continuousDuty:
+    maxHours: 24
+    warningThreshold: 20
+
+  emergencyOutpatient:
+    minGapHours: 8
+    emergencyEndHour: 18
+
+  doubleShift:
+    maxShiftsPerDay: 1
+
+  weeklyHours:
+    maxHours: 56
+    warningThreshold: 48
+
+  nightRest:
+    minRestHours: 12
+
+  holidayWork:
+    maxConsecutiveDays: 3
+
+# ============================================================
+# 班次时长配置
+# ============================================================
+shiftDurations:
+  day: 8
+  night: 16
+  emergency: 12
+  outpatient: 8
+  oncall: 24
+  rest: 0
+
+# ============================================================
+# 系统设置
+# ============================================================
+system:
+  # 日志级别：debug, info, warn, error
+  logLevel: info
+
+  # 日志文件路径（留空则只输出到控制台）
+  logFile: ""
+
+  # 报告默认格式：console, html, json
+  defaultFormat: console
+
+  # 解析配置
+  parsing:
+    # 编码检测
+    encodingDetection: true
+    # 跳过错误行继续解析
+    skipErrors: true
+    # 日期格式列表（按优先级尝试解析）
+    dateFormats:
+      - "%Y-%m-%d"
+      - "%Y/%m/%d"
+      - "%m/%d"
+      - "%d/%m/%Y"
+
+# ============================================================
+# 使用说明
+# ============================================================
+# 1. 使用默认配置运行：
+#    node dist/index.js --file ./data/schedule.csv
+#
+# 2. 使用自定义规则配置：
+#    node dist/index.js --file ./data/schedule.csv --rules ./config/default-rules.yaml
+#
+# 3. 使用完整自定义配置：
+#    将本文件复制为 custom-config.yaml，修改后运行：
+#    node dist/index.js --file ./data/schedule.csv --rules ./config/custom-config.yaml
+#
+# 4. 查看所有可用选项：
+#    node dist/index.js --help

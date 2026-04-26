@@ -1,0 +1,80 @@
+# 默认排班规则配置
+# 本文件定义系统中使用的所有排班规则及其默认状态
+# 可通过 CLI 的 --rules 参数指定自定义规则文件来覆盖
+
+rules:
+  # 规则1：连续值班超限
+  # 同一人员连续两天班次总时长超过 24 小时
+  - ruleId: RULE_CONTINUOUS_DUTY_OVERTIME
+    enabled: true
+    severity: warn
+    description: 同一人员连续值班超过 24 小时
+    params:
+      maxContinuousHours: 24  # 最大连续值班小时数
+
+  # 规则2：急诊-门诊相连
+  # 急诊班后 8 小时内接门诊班
+  - ruleId: RULE_EMERGENCY_OUTPATIENT_CONSECUTIVE
+    enabled: true
+    severity: warn
+    description: 急诊班后 8 小时内接门诊班
+    params:
+      minGapHours: 8  # 急诊与门诊最小间隔小时数
+
+  # 规则3：单日双班
+  # 同一人员同一天有两个不同班次
+  - ruleId: RULE_DOUBLE_SHIFT_SAME_DAY
+    enabled: true
+    severity: error
+    description: 同一人员同一天有两个不同班次
+    params: {}
+
+  # 规则4：周总时长超限
+  # 周工作时长超过 56 小时
+  - ruleId: RULE_WEEKLY_HOURS_OVERTIME
+    enabled: true
+    severity: warn
+    description: 周工作时长超过 56 小时
+    params:
+      maxWeeklyHours: 56  # 最大周工作小时数
+
+  # 规则5：夜班后休息不足
+  # 夜班结束后 12 小时内排了新班次
+  - ruleId: RULE_NIGHT_REST_INSUFFICIENT
+    enabled: true
+    severity: warn
+    description: 夜班结束后 12 小时内排了新班次
+    params:
+      minRestHours: 12  # 夜班后最小休息小时数
+
+  # 规则6：节假日连班
+  # 法定节假日连续排班超过 3 天
+  - ruleId: RULE_HOLIDAY_CONTINUOUS_OVERTIME
+    enabled: true
+    severity: warn
+    description: 法定节假日连续排班超过 3 天
+    params:
+      maxConsecutiveHolidayDays: 3  # 最大连续节假日值班天数
+
+  # 规则7：跨科排班
+  # 低年资医生单独负责跨科值班
+  - ruleId: RULE_CROSS_DEPARTMENT
+    enabled: true
+    severity: warn
+    description: 低年资医生单独负责跨科值班
+    params:
+      # 允许单独值班的资质列表（具有这些资质的人员不受此规则限制）
+      allowedQualifications:
+        - code: CHIEF
+          name: 主任医师
+        - code: DEPUTY_CHIEF
+          name: 副主任医师
+        - code: ATTENDING
+          name: 主治医师
+
+# 规则说明：
+# - ruleId: 规则唯一标识符，必须与代码中定义的规则ID一致
+# - enabled: 是否启用该规则（true/false）
+# - severity: 严重级别（info/warn/error）
+# - description: 规则描述（用于报告）
+# - params: 规则参数（用于可配置的阈值等）
